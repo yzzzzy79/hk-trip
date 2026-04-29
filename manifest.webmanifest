@@ -1,0 +1,12 @@
+{
+  "name": "香港行程",
+  "short_name": "香港行程",
+  "description": "香港 4.30-5.2 手机行程执行页",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF8F3",
+  "theme_color": "#FFF8F3",
+  "lang": "zh-CN",
+  "orientation": "portrait-primary"
+}

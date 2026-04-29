@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8f3">
+<meta name="application-name" content="香港行程">
+<meta name="apple-mobile-web-app-title" content="香港行程">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>香港 4.30–5.2</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #FFF8f3;
+  --bg-2: #fff0f8;
+  --card: rgba(255, 255, 255, 0.82);
+  --card-hi: rgba(255, 248, 243, 0.96);
+  --border: rgba(28, 109, 208, 0.14);
+  --hard: #bd3278;
+  --hard-soft: rgba(254, 209, 239, 0.62);
+  --hard-glow: rgba(254, 209, 239, 0.9);
+  --accent: #1c6dd0;
+  --accent-soft: rgba(163, 228, 219, 0.52);
+  --accent-2: #238f83;
+  --text: #17324d;
+  --muted: #6c7a8c;
+  --done: #2fb7a8;
+  --cream: #FFF8f3;
+  --mint: #a3e4db;
+  --pink: #fed1ef;
+  --blue: #1c6dd0;
+  --shadow: rgba(28, 109, 208, 0.09);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { background: var(--bg); }
+body {
+  background:
+    linear-gradient(145deg, rgba(255, 248, 243, 1) 0%, rgba(255, 248, 243, 0.92) 46%, rgba(163, 228, 219, 0.34) 100%),
+    linear-gradient(90deg, rgba(254, 209, 239, 0.34) 0%, rgba(255, 248, 243, 0) 42%, rgba(28, 109, 208, 0.08) 100%),
+    var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  min-height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  padding-bottom: calc(40px + var(--safe-bottom));
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+
+/* Header */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(180deg, rgba(255, 248, 243, 0.94) 0%, rgba(255, 248, 243, 0.84) 100%);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(12px + var(--safe-top)) 16px 12px;
+  box-shadow: 0 8px 26px rgba(28, 109, 208, 0.06);
+}
+.trip-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trip-title::before {
+  content: '';
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+.header-meta {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.day-pill {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+  border: 1px solid rgba(28, 109, 208, 0.13);
+}
+.next-anchor {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+}
+.next-anchor .label { color: var(--muted); flex-shrink: 0; }
+.next-anchor .value {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+.next-anchor.has-anchor .value { color: var(--hard); }
+
+/* Tabs */
+.tab-bar {
+  position: sticky;
+  top: calc(73px + var(--safe-top));
+  z-index: 99;
+  background: rgba(255, 248, 243, 0.9);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 13px 8px;
+  flex: 1;
+  min-width: 64px;
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: color 0.2s;
+}
+.tab-btn.active {
+  color: var(--accent);
+  background: linear-gradient(180deg, rgba(163, 228, 219, 0.4), rgba(255, 248, 243, 0));
+}
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+}
+
+/* Panes */
+.tab-pane { display: none; padding: 16px 12px 24px; }
+.tab-pane.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.day-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 0 4px;
+}
+.day-header h2 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.day-header .date {
+  color: var(--muted);
+  font-size: 12px;
+  font-family: 'SF Mono', Menlo, monospace;
+}
+.day-header .progress {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+  font-family: 'SF Mono', Menlo, monospace;
+  background: var(--card);
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 16px rgba(28, 109, 208, 0.05);
+}
+
+/* Timeline */
+.timeline { position: relative; padding-left: 22px; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--border) 0%, var(--border) 90%, transparent 100%);
+  border-radius: 2px;
+}
+
+.tl-item { position: relative; margin-bottom: 10px; }
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 22px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 2px solid var(--border);
+  z-index: 1;
+  transition: all 0.25s;
+}
+.tl-item.hard::before {
+  border-color: var(--hard);
+  background: var(--hard);
+  box-shadow: 0 0 0 4px var(--hard-soft);
+}
+.tl-item.done::before {
+  border-color: var(--done);
+  background: var(--done);
+}
+
+/* Card */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  position: relative;
+  transition: opacity 0.2s, border-color 0.2s;
+  box-shadow: 0 12px 30px var(--shadow);
+}
+.card.hard {
+  border-color: var(--hard);
+  background:
+    linear-gradient(180deg, rgba(254, 209, 239, 0.7) 0%, rgba(255, 255, 255, 0) 68%),
+    var(--card);
+  box-shadow: 0 12px 30px rgba(189, 50, 120, 0.12), 0 0 0 1px rgba(254, 209, 239, 0.62);
+}
+.card.done { opacity: 0.62; }
+.card.done .title-text { text-decoration: line-through; text-decoration-color: var(--muted); }
+
+.anchor-badge {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 14px;
+  filter: drop-shadow(0 0 6px var(--hard-glow));
+  pointer-events: none;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.time-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 50px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+.time-block .start {
+  font-family: 'SF Mono', Menlo, monospace;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+.card.hard .time-block .start { color: var(--hard); }
+.time-block .end {
+  font-family: 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+  letter-spacing: -0.3px;
+}
+
+.title-block { flex: 1; min-width: 0; padding-right: 26px; }
+.title-text {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.3px;
+  border: 1px solid transparent;
+}
+.tag.hard { background: var(--hard-soft); color: var(--hard); border-color: rgba(189,50,120,0.2); }
+.tag.dur { background: rgba(255,248,243,0.78); color: var(--muted); border-color: var(--border); font-family: 'SF Mono', monospace; }
+.tag.cat-Transport { background: rgba(163,228,219,0.6); color: #176c64; }
+.tag.cat-Food { background: rgba(254,209,239,0.62); color: #95416f; }
+.tag.cat-Photo { background: rgba(28,109,208,0.1); color: var(--blue); }
+.tag.cat-Hotel { background: rgba(163,228,219,0.42); color: #238f83; }
+.tag.cat-Bar { background: rgba(254,209,239,0.72); color: #bd3278; }
+.tag.cat-Shopping { background: rgba(255,248,243,0.84); color: var(--blue); border-color: rgba(28,109,208,0.16); }
+.tag.cat-Checklist { background: rgba(28,109,208,0.08); color: #4f6d91; }
+.tag.cat-Rest { background: rgba(163,228,219,0.52); color: #176c64; }
+
+.checkbox {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: rgba(255,255,255,0.72);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  position: absolute;
+  top: 12px;
+  right: 14px;
+}
+.card.hard .checkbox { top: 38px; }
+.checkbox::after {
+  content: '';
+  width: 10px;
+  height: 5px;
+  border-left: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  transform: rotate(-45deg) translate(1px, -1px);
+  transition: border-color 0.2s;
+}
+.checkbox.checked {
+  background: var(--done);
+  border-color: var(--done);
+}
+.checkbox.checked::after { border-color: var(--cream); }
+.checkbox:active { transform: scale(0.92); }
+
+.body-block { margin-top: 10px; padding-left: 0; }
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+.meta-row span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.meta-row .ico { opacity: 0.65; flex-shrink: 0; }
+
+.notes {
+  background: rgba(163,228,219,0.22);
+  border-left: 2px solid rgba(163,228,219,0.9);
+  padding: 8px 10px;
+  border-radius: 0 7px 7px 0;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+.trigger {
+  background: var(--hard-soft);
+  border-left: 2px solid var(--hard);
+  padding: 8px 10px;
+  border-radius: 0 7px 7px 0;
+  font-size: 12px;
+  color: #7d2b59;
+  margin-top: 8px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+.trigger::before {
+  content: '⚠️ 应急';
+  font-weight: 700;
+  color: var(--hard);
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.actions { display: flex; gap: 8px; margin-top: 11px; }
+.btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  border: none;
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.1s, background 0.2s;
+  border: 1px solid rgba(28, 109, 208, 0.14);
+}
+.btn:active { transform: scale(0.97); }
+.btn.primary {
+  background: linear-gradient(135deg, var(--accent), #438fe6 72%, #a3e4db 145%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 8px 18px rgba(28, 109, 208, 0.22);
+}
+.card.hard .btn.primary {
+  background: linear-gradient(135deg, var(--hard), var(--accent));
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(189, 50, 120, 0.2);
+}
+
+/* Emergency tab */
+.section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(28, 109, 208, 0.06);
+}
+.section-day {
+  background: linear-gradient(90deg, var(--accent-soft), transparent);
+  color: var(--accent);
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--border);
+}
+details {
+  border-bottom: 1px solid var(--border);
+}
+details:last-of-type { border-bottom: none; }
+details summary {
+  padding: 13px 14px;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  position: relative;
+  line-height: 1.4;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary .trig-time {
+  font-family: 'SF Mono', Menlo, monospace;
+  color: var(--hard);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: var(--hard-soft);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+details summary .trig-text {
+  flex: 1;
+  word-break: break-word;
+}
+details summary::after {
+  content: '+';
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--muted);
+  transition: transform 0.3s;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+details[open] summary::after { content: '−'; color: var(--accent); }
+details .body {
+  padding: 0 14px 14px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+details .body strong { color: var(--text); }
+details .body .arrow { color: var(--accent); margin: 0 4px; }
+
+/* Checklist tab */
+.section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  margin: 8px 4px 10px;
+  font-weight: 700;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.contact-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: block;
+  transition: transform 0.1s;
+  box-shadow: 0 10px 24px rgba(28, 109, 208, 0.06);
+}
+.contact-card:active { transform: scale(0.97); }
+.contact-card .label {
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+.contact-card .name {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+.contact-card .number {
+  font-family: 'SF Mono', Menlo, monospace;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.contact-card.emergency {
+  background:
+    linear-gradient(135deg, rgba(254,209,239,0.76) 0%, rgba(255,255,255,0) 82%),
+    var(--card);
+  border-color: rgba(189,50,120,0.2);
+}
+.contact-card.emergency .number { color: var(--hard); font-size: 20px; }
+.contact-card.emergency .name { color: var(--hard); }
+
+.checklist-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 10px 24px rgba(28, 109, 208, 0.06);
+}
+.checklist-section h3 {
+  font-size: 13px;
+  margin-bottom: 10px;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cl-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 14px;
+  cursor: pointer;
+}
+.cl-item:last-child { border-bottom: none; }
+.cl-item .label { flex: 1; }
+.cl-item.checked .label { text-decoration: line-through; opacity: 0.45; }
+.cl-item .checkbox {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.reset-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 8px;
+  font-family: inherit;
+  font-weight: 600;
+}
+.reset-btn:active { background: var(--card); }
+
+.info-card {
+  background: linear-gradient(135deg, var(--card) 0%, rgba(163,228,219,0.28) 100%);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 10px 24px rgba(28, 109, 208, 0.06);
+}
+.info-card h3 {
+  font-size: 12px;
+  color: var(--accent-2);
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.info-card .row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 13px;
+}
+.info-card .row:last-child { border-bottom: none; }
+.info-card .row .k { color: var(--muted); }
+.info-card .row .v { font-family: 'SF Mono', Menlo, monospace; color: var(--text); }
+
+/* Map tab */
+.map-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 10px 24px rgba(28, 109, 208, 0.06);
+}
+.map-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.map-day-btn {
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.62);
+  color: var(--muted);
+  border-radius: 10px;
+  padding: 9px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+.map-day-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(28,109,208,0.2);
+}
+.map-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background:
+    linear-gradient(135deg, rgba(163,228,219,0.38), rgba(254,209,239,0.32)),
+    var(--cream);
+  min-height: 280px;
+}
+.map-frame iframe {
+  display: block;
+  width: 100%;
+  height: 300px;
+  border: 0;
+}
+.map-placeholder {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 18px;
+  text-align: center;
+}
+.map-pin {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: rgba(255,255,255,0.72);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 26px rgba(28,109,208,0.11);
+  font-size: 24px;
+}
+.map-loaded-label {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.map-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.map-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.map-stop {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.62);
+  border-radius: 12px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.map-stop.active {
+  border-color: rgba(28,109,208,0.28);
+  background: rgba(163,228,219,0.3);
+}
+.map-stop-time {
+  color: var(--accent);
+  font-family: 'SF Mono', Menlo, monospace;
+  font-size: 12px;
+  font-weight: 800;
+}
+.map-stop-title {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.map-stop-cat {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(255,248,243,0.78);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media (max-width: 360px) {
+  .tab-btn { font-size: 13px; padding: 13px 4px; min-width: 56px; }
+  .title-text { font-size: 14px; }
+  .time-block .start { font-size: 16px; }
+  .map-actions { grid-template-columns: 1fr; }
+  .map-stop { grid-template-columns: 44px 1fr; }
+  .map-stop-cat { grid-column: 2; width: fit-content; }
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="trip-title">香港 4.30–5.2</div>
+  <div class="header-meta">
+    <span class="day-pill" id="currentDayPill">Day 1</span>
+    <div class="next-anchor" id="nextAnchor">
+      <span class="label">下一锚点</span>
+      <span class="value">—</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-tab="day1">Day 1</button>
+  <button class="tab-btn" data-tab="day2">Day 2</button>
+  <button class="tab-btn" data-tab="day3">Day 3</button>
+  <button class="tab-btn" data-tab="map">地图</button>
+  <button class="tab-btn" data-tab="emergency">应急卡</button>
+  <button class="tab-btn" data-tab="checklist">清单</button>
+</nav>
+
+<main>
+  <div class="tab-pane active" id="day1"></div>
+  <div class="tab-pane" id="day2"></div>
+  <div class="tab-pane" id="day3"></div>
+  <div class="tab-pane" id="map"></div>
+  <div class="tab-pane" id="emergency"></div>
+  <div class="tab-pane" id="checklist"></div>
+</main>
+
+<script>
+// ---------------- State ----------------
+const STORAGE_KEY = 'hk-trip-state-v1';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { state = {}; }
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+// ---------------- Map URL helpers ----------------
+function dirUrl(o, d, mode) {
+  return 'https://www.google.com/maps/dir/?api=1'
+    + '&origin=' + encodeURIComponent(o)
+    + '&destination=' + encodeURIComponent(d)
+    + '&travelmode=' + (mode || 'transit');
+}
+function searchUrl(q) {
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+function resolveMap(m) {
+  if (!m) return '';
+  if (m.indexOf('search:') === 0) return searchUrl(m.slice(7));
+  if (m.indexOf('dir:') === 0) {
+    const parts = m.slice(4).split('|');
+    return dirUrl(parts[0], parts[1], parts[2]);
+  }
+  return m;
+}
+
+// ---------------- Itinerary Data ----------------
+const DATA = {
+  day1: {
+    label: 'Day 1',
+    date: '2026-04-30',
+    weekday: '周四',
+    sunset: '18:50',
+    items: [
+      {time:"~10:00", end:"", title:"西九龙站抵港", cat:"Transport", addr:"西九龙站", trans:"高铁", dur:"", hard:false, trig:"", notes:"", map:"search:香港西九龙站"},
+      {time:"10:00", end:"10:30", title:"出关 + 取行李", cat:"Checklist", addr:"西九龙站", trans:"步行", dur:"30 min", hard:false, trig:"", notes:"周四非假日 ~30 min", map:"search:香港西九龙站"},
+      {time:"10:30", end:"11:15", title:"西九龙站 → 华美达海景酒店", cat:"Transport", addr:"西九龙站至华美达海景酒店", trans:"MTR + 步行 ~45'", dur:"45 min", hard:false, trig:"", notes:"步行九龙站 (7') → 东涌线 1 站到香港站 → 步行中环站 (5') → 港岛线 2 站到西营盘 B1 出口 → 步行 3'。跟着「九龙站/Kowloon Station」指示走，别走柯士甸。", map:"dir:香港西九龙站|华美达海景酒店 香港皇后大道西239号|transit"},
+      {time:"11:15", end:"11:30", title:"华美达海景酒店寄行李", cat:"Hotel", addr:"皇后大道西 239 号", trans:"—", dur:"15 min", hard:false, trig:"", notes:"前台说 baggage storage", map:"search:华美达海景酒店 香港皇后大道西239号"},
+      {time:"11:30", end:"12:45", title:"六安居 brunch", cat:"Food", addr:"上环德辅道西 40–50 号 2–3F", trans:"酒店步行 12'", dur:"1 hr 15 min", hard:true, trig:"入境 >40 min → 简化 brunch（吃 1 hr 不 1.25 hr）", notes:"现金优先；点心车午段还跑；招牌：糯米鸡、蛋挞、虾饺", map:"dir:华美达海景酒店 香港皇后大道西239号|六安居 香港上环德辅道西40-50号2-3F|walking"},
+      {time:"12:50", end:"13:00", title:"上环 A1 → 湾仔 A3", cat:"Transport", addr:"上环 A1 出口至湾仔 A3", trans:"MTR", dur:"10 min", hard:false, trig:"", notes:"港岛线 4 站", map:"dir:六安居 上环德辅道西40-50号|富德楼 湾仔轩尼诗道365-367号14F|transit"},
+      {time:"13:00", end:"14:30", title:"富德楼 14F 艺鹄 ACO", cat:"Photo", addr:"轩尼诗道 365–367 号", trans:"步行 5'", dur:"1 hr 30 min", hard:false, trig:"", notes:"13:00 准时开；先看 14F；到 1F 看告示决定其他楼层", map:"search:富德楼 艺鹄 ACO 湾仔轩尼诗道365"},
+      {time:"14:30", end:"14:55", title:"湾仔 → 鲗鱼涌", cat:"Transport", addr:"湾仔至鲗鱼涌", trans:"港岛线 5 站", dur:"25 min", hard:false, trig:"", notes:"鲗鱼涌 A 出口", map:"dir:富德楼 湾仔轩尼诗道365|怪兽大楼 鲗鱼涌英皇道1046|transit"},
+      {time:"14:55", end:"16:00", title:"怪兽大楼 / 益昌大厦", cat:"Photo", addr:"英皇道 1046 号", trans:"步行", dur:"1 hr 5 min", hard:false, trig:"", notes:"30 min 安静快拍；禁飞无人机", map:"search:怪兽大楼 益昌大厦 鲗鱼涌英皇道1046"},
+      {time:"14:55", end:"16:00", title:"牛奶冰室 下午茶", cat:"Food", addr:"华兰路 12 号惠安苑 G/F", trans:"步行", dur:"1 hr 5 min", hard:false, trig:"", notes:"与怪兽大楼同段安排", map:"dir:怪兽大楼 鲗鱼涌|牛奶冰室 鲗鱼涌华兰路12号惠安苑|walking"},
+      {time:"16:00", end:"16:35", title:"鲗鱼涌 → 北角消防局", cat:"Transport", addr:"鲗鱼涌至北角消防局", trans:"MTR + 步行", dur:"35 min", hard:false, trig:"", notes:"鲗鱼涌 → 北角 1 站；北角 B1 出口", map:"dir:牛奶冰室 鲗鱼涌|北角消防局 Healthy Street East 38|transit"},
+      {time:"16:10", end:"16:35", title:"北角消防局", cat:"Photo", addr:"Healthy Street East 38", trans:"步行", dur:"25 min", hard:false, trig:"", notes:"拍建筑线条", map:"search:北角消防局 Healthy Street East 38"},
+      {time:"16:35", end:"16:50", title:"北角 → 铜锣湾", cat:"Transport", addr:"北角至铜锣湾", trans:"MTR", dur:"15 min", hard:false, trig:"", notes:"港岛线 2 站；铜锣湾 D2 出口", map:"dir:北角消防局|铜锣湾彩虹天桥 礼顿道|transit"},
+      {time:"16:50", end:"17:30", title:"铜锣湾彩虹天桥 + 叮叮拍", cat:"Photo", addr:"礼顿道", trans:"步行", dur:"40 min", hard:false, trig:"", notes:"", map:"search:铜锣湾彩虹天桥 礼顿道"},
+      {time:"17:30", end:"17:45", title:"铜锣湾 → 金钟 → 添马公园", cat:"Transport", addr:"铜锣湾至金钟添马公园", trans:"MTR + 步行", dur:"15 min", hard:true, trig:"17:30 必须从铜锣湾出发", notes:"铜锣湾 → 金钟（2 站，5'）+ 金钟 A 出口走「门常开」政府总部底下 5' 到添马公园；不要走太古广场那侧", map:"dir:铜锣湾彩虹天桥 礼顿道|添马公园 香港金钟|transit"},
+      {time:"17:45", end:"19:00", title:"添马公园 sunset → blue hour", cat:"Photo", addr:"金钟添马公园", trans:"—", dur:"1 hr 15 min", hard:true, trig:"18:55 还没拍够 sunset → 接受现状，19:00 准时走", notes:"4.30 sunset ≈ 18:50；blue hour 19:00–19:15 出片最佳；19:00 硬走", map:"search:添马公园 香港金钟"},
+      {time:"19:00", end:"19:50", title:"金钟 → 尖沙咀 → 星光大道", cat:"Transport", addr:"金钟至尖沙咀星光大道", trans:"MTR + 步行 ~30' 现实", dur:"50 min", hard:false, trig:"19:30 还没到尖沙咀 → 跳过慢拍，直接奔星光大道站定", notes:"金钟 → 荃湾线过海 1 站 → 尖沙咀；J/L6 出口走文化中心", map:"dir:添马公园 香港金钟|星光大道 香港尖沙咀|transit"},
+      {time:"19:55", end:"20:10", title:"幻彩咏香江 灯光秀", cat:"Photo", addr:"星光大道 / 维港", trans:"站定看", dur:"15 min", hard:false, trig:"红/黑雨/8 号风球预警当晚取消", notes:"每晚 20:00，约 10 min", map:"search:星光大道 香港尖沙咀"},
+      {time:"20:10", end:"20:20", title:"星光大道 → 一兰", cat:"Transport", addr:"星光大道至棉登径 8 号", trans:"步行 5–10'", dur:"10 min", hard:false, trig:"", notes:"棉登径 8 号一兰（K11 旁）", map:"dir:星光大道 尖沙咀|一兰拉面 尖沙咀店 棉登径8号|walking"},
+      {time:"20:20", end:"21:10", title:"一兰拉面 尖沙咀店", cat:"Food", addr:"棉登径 8 号 地下大堂入口", trans:"—", dur:"50 min", hard:true, trig:"排队 >30 min → 弃，K11 / 大家乐 / 美心 MX 替代；ORCHARD 21:30 死线 → 21:10 必离", notes:"排队 >30 min 直接弃，转 K11 美食广场 / 美心 MX", map:"search:一兰拉面 尖沙咀店 棉登径8号"},
+      {time:"21:10", end:"21:40", title:"尖沙咀 → 中环 Gage Street", cat:"Transport", addr:"尖沙咀至中环 Gage Street", trans:"MTR + 步行 ~30'", dur:"30 min", hard:true, trig:"ORCHARD 21:30 死线 → 21:10 必离一兰", notes:"荃湾线 1 站过海；中环 D2 出口走云咸街上坡", map:"dir:一兰拉面 尖沙咀棉登径8号|ORCHARD Bar 中环Gage Street 28|transit"},
+      {time:"21:30", end:"", title:"ORCHARD Bar 预约", cat:"Bar", addr:"中环 Gage Street 28 G/F", trans:"—", dur:"", hard:true, trig:"21:30 预约死线", notes:"预约名 + 几位", map:"search:ORCHARD Bar 中环Gage Street 28"},
+      {time:"21:40", end:"23:00", title:"ORCHARD Bar Night 1", cat:"Bar", addr:"中环 Gage Street 28 G/F", trans:"—", dur:"1 hr 20 min", hard:false, trig:"", notes:"", map:"search:ORCHARD Bar 中环Gage Street 28"},
+      {time:"23:00", end:"", title:"中环 → 西营盘", cat:"Transport", addr:"中环至西营盘", trans:"MTR ~6 min", dur:"", hard:false, trig:"", notes:"港岛线 3 站；西行末班 ~00:40", map:"dir:ORCHARD Bar 中环Gage Street 28|华美达海景酒店 香港皇后大道西239号|transit"},
+      {time:"23:10", end:"", title:"抵酒店 休息", cat:"Hotel", addr:"华美达海景酒店", trans:"—", dur:"", hard:false, trig:"", notes:"", map:"search:华美达海景酒店 香港皇后大道西239号"}
+    ]
+  },
+  day2: {
+    label: 'Day 2',
+    date: '2026-05-01',
+    weekday: '周五 · 劳动节假',
+    sunset: '18:51',
+    items: [
+      {time:"8:00", end:"8:30", title:"酒店或附近早餐", cat:"Food", addr:"华美达海景酒店或附近", trans:"—", dur:"30 min", hard:false, trig:"", notes:"楼下 7-11 / 周边茶餐厅", map:"search:华美达海景酒店 香港皇后大道西239号"},
+      {time:"9:00", end:"", title:"酒店出发", cat:"Transport", addr:"华美达海景酒店", trans:"—", dur:"", hard:true, trig:"9:00 必须出酒店", notes:"", map:"search:华美达海景酒店 香港皇后大道西239号"},
+      {time:"9:00", end:"9:30", title:"西营盘 → 坚尼地城", cat:"Transport", addr:"西营盘至坚尼地城", trans:"MTR", dur:"30 min", hard:false, trig:"", notes:"港岛线 1 站；坚尼地城 C 出口", map:"dir:华美达海景酒店 香港皇后大道西239号|Forbes Street Kennedy Town Hong Kong|transit"},
+      {time:"9:30", end:"11:00", title:"坚尼地城篮球场 / 科士街电影机位", cat:"Photo", addr:"Forbes Street", trans:"步行", dur:"1 hr 30 min", hard:false, trig:"", notes:"坚尼地城三连击之一", map:"search:Forbes Street Kennedy Town"},
+      {time:"9:30", end:"11:00", title:"卑路乍湾海滨长廊", cat:"Photo", addr:"Shing Sai Road", trans:"步行", dur:"1 hr 30 min", hard:false, trig:"", notes:"坚尼地城三连击之一", map:"search:卑路乍湾海滨长廊 Shing Sai Road"},
+      {time:"9:30", end:"11:00", title:"% Arabica Kennedy Town takeaway", cat:"Food", addr:"Davis St 1", trans:"步行", dur:"1 hr 30 min", hard:false, trig:"% Arabica 排 >15 min → takeaway 都不要，直接走人去鸭脷洲", notes:"5.1 排 >15 min 弃", map:"search:% Arabica Kennedy Town Davis Street 1"},
+      {time:"11:00", end:"11:35", title:"坚尼地城 → Horizon Plaza", cat:"Transport", addr:"坚尼地城至鸭脷洲 Horizon Plaza", trans:"MTR + 步行 ~35'", dur:"35 min", hard:true, trig:"11:00 必须离坚尼地城；% Arabica 排 >15 min → 直接走人", notes:"坚尼地城 → 金钟（港岛线 5 站，12'）→ 转南港岛线金钟 → 利东（4 站，12'）→ 利东 A 出口步行 7' 到 Horizon Plaza", map:"dir:% Arabica Kennedy Town Davis Street|Whiskers N Paws Horizon Plaza 鸭脷洲利榮街2号10F|transit"},
+      {time:"11:35", end:"13:30", title:"Whiskers N Paws @ Horizon Plaza 10F", cat:"Shopping", addr:"鸭脷洲利榮街 2 号 Horizon Plaza 10F", trans:"—", dur:"1 hr 55 min", hard:true, trig:"13:30 → 没买完接受不完美，下次再来", notes:"5.1 PH 10:00–19:00；1F 服务台领免费购物袋；mall 整体 11:00 才开", map:"search:Whiskers N Paws Horizon Plaza 鸭脷洲"},
+      {time:"11:35", end:"13:30", title:"Horizon Plaza outlet 顺逛", cat:"Shopping", addr:"鸭脷洲利榮街 2 号 Horizon Plaza", trans:"—", dur:"1 hr 55 min", hard:false, trig:"13:30 → 没买完接受不完美", notes:"与 Whiskers N Paws 同栋顺逛", map:"search:Horizon Plaza 鸭脷洲"},
+      {time:"13:30", end:"14:00", title:"Lunch：Whiskers Cafe / Tree Cafe / mall G/F", cat:"Food", addr:"Horizon Plaza 10F / 顶层 Tree Cafe / G/F", trans:"—", dur:"30 min", hard:false, trig:"", notes:"13:30 必走；Whiskers N Paws Cafe 为 10F 同栋西式素食", map:"search:Horizon Plaza 鸭脷洲"},
+      {time:"14:00", end:"14:30", title:"利东 → 香港大学", cat:"Transport", addr:"利东至香港大学", trans:"MTR", dur:"30 min", hard:false, trig:"", notes:"利东 → 金钟（南港岛线 12'）→ 转港岛线 → 香港大学（5 站 12'）；香港大学 B2 出口", map:"dir:Whiskers N Paws Horizon Plaza 鸭脷洲|香港大学站B2出口 山道|transit"},
+      {time:"14:30", end:"15:30", title:"HKU B2 山道机位", cat:"Photo", addr:"香港大学 B2 / 山道", trans:"步行", dur:"1 hr", hard:false, trig:"", notes:"200mm+ 出片；阴天压缩感佳；每机位 10 min 内", map:"search:香港大学站B2出口 山道"},
+      {time:"14:30", end:"15:30", title:"薄扶林道天桥 长焦机位", cat:"Photo", addr:"薄扶林道天桥", trans:"步行", dur:"1 hr", hard:false, trig:"", notes:"200mm+ 出片；阴天压缩感佳；每机位 10 min 内", map:"search:薄扶林道天桥 香港"},
+      {time:"15:30", end:"15:35", title:"香港大学 → 西营盘", cat:"Transport", addr:"香港大学至西营盘", trans:"MTR", dur:"5 min", hard:false, trig:"", notes:"港岛线 1 站；西营盘 B3 出口", map:"dir:薄扶林道天桥|ArtLane Ki Ling Lane 西营盘|transit"},
+      {time:"15:35", end:"16:35", title:"ArtLane / 奇灵里壁画", cat:"Photo", addr:"Ki Ling Lane", trans:"步行", dur:"1 hr", hard:false, trig:"", notes:"", map:"search:ArtLane Ki Ling Lane 西营盘"},
+      {time:"15:35", end:"16:35", title:"第三街 127 号 长焦机位", cat:"Photo", addr:"第三街 127 号", trans:"步行", dur:"1 hr", hard:false, trig:"", notes:"", map:"search:西营盘第三街127号"},
+      {time:"16:35", end:"17:00", title:"步行回酒店休整", cat:"Rest", addr:"华美达海景酒店", trans:"步行", dur:"25 min", hard:false, trig:"", notes:"喝水换衣服", map:"dir:西营盘第三街127号|华美达海景酒店 香港皇后大道西239号|walking"},
+      {time:"17:00", end:"17:15", title:"酒店 → 干诺道西天桥北端", cat:"Transport", addr:"华美达海景酒店至上环干诺道西天桥北端机位", trans:"步行 ~10'", dur:"15 min", hard:false, trig:"", notes:"", map:"dir:华美达海景酒店 香港皇后大道西239号|上环干诺道西天桥|walking"},
+      {time:"17:15", end:"19:00", title:"干诺道西天桥 sunset → blue hour", cat:"Photo", addr:"上环干诺道西天桥", trans:"步行", dur:"1 hr 45 min", hard:false, trig:"雨大缩到 18:55 走", notes:"5.1 sunset ≈ 18:51；blue hour 19:10 最佳", map:"search:上环干诺道西天桥"},
+      {time:"19:00", end:"19:10", title:"上环 → 金钟", cat:"Transport", addr:"上环至金钟", trans:"MTR", dur:"10 min", hard:false, trig:"", notes:"港岛线 4 站，~8'；金钟 F 出口", map:"dir:上环干诺道西天桥|金钟军器厂街天桥 Arsenal Street|transit"},
+      {time:"19:10", end:"19:35", title:"金钟军器厂街天桥 夜景", cat:"Photo", addr:"Arsenal Street", trans:"步行", dur:"25 min", hard:false, trig:"", notes:"趁 blue hour 余光", map:"search:金钟军器厂街天桥 Arsenal Street"},
+      {time:"19:35", end:"20:45", title:"McDonald's Next 海富中心 概念店晚餐", cat:"Food", addr:"夏慤道 18 号海富中心 G/F 1–41A", trans:"步行", dur:"1 hr 10 min", hard:false, trig:"排 >30 min → 不点定制款，柜台直接华夫+咖啡；C108 21:30 死线 → 21:00 一定离", notes:"排队预计 15–25 min；>30 min 不点定制款", map:"search:McDonalds Next 香港金钟夏慤道18号海富中心"},
+      {time:"20:45", end:"20:55", title:"金钟 → 中环", cat:"Transport", addr:"金钟至中环", trans:"MTR", dur:"10 min", hard:false, trig:"", notes:"1 站 + 步行", map:"dir:McDonalds Next 海富中心|终审法院 Jackson Road 中环|transit"},
+      {time:"20:55", end:"21:25", title:"中环 S 弯 (终审法院 Jackson Rd)", cat:"Photo", addr:"终审法院 Jackson Rd", trans:"步行 ~30'", dur:"30 min", hard:false, trig:"20:50 后才走 McDonald's → 中环只保 S 弯+摩天轮，跳利源", notes:"中环 walk-by 优先级 #1", map:"search:终审法院 Jackson Road 中环"},
+      {time:"20:55", end:"21:25", title:"中环摩天轮 夜景", cat:"Photo", addr:"中环摩天轮", trans:"步行 ~30'", dur:"30 min", hard:false, trig:"20:50 后才走 McDonald's → 中环只保 S 弯+摩天轮，跳利源", notes:"中环 walk-by 优先级 #2", map:"search:中环摩天轮"},
+      {time:"20:55", end:"21:25", title:"利源东西街", cat:"Photo", addr:"利源东西街", trans:"步行 ~30'", dur:"30 min", hard:false, trig:"20:50 后才走 McDonald's → 中环只保 S 弯+摩天轮，跳利源", notes:"时间紧跳过", map:"search:利源东西街 中环"},
+      {time:"21:25", end:"", title:"walk → Old Bailey Street", cat:"Transport", addr:"Old Bailey Street", trans:"步行", dur:"", hard:false, trig:"", notes:"", map:"dir:利源东西街 中环|C108 中环奥卑利街15号|walking"},
+      {time:"21:30", end:"", title:"C108 预约", cat:"Bar", addr:"中环奥卑利街 15 号 G/F", trans:"—", dur:"", hard:true, trig:"C108 21:30 预约死线 → 21:00 一定离开 McDonald's", notes:"预约名 + 几位", map:"search:C108 中环奥卑利街15号"},
+      {time:"21:30", end:"23:00", title:"C108 Bar Night 2", cat:"Bar", addr:"中环奥卑利街 15 号 G/F", trans:"—", dur:"1 hr 30 min", hard:false, trig:"", notes:"", map:"search:C108 中环奥卑利街15号"},
+      {time:"23:00", end:"", title:"中环 → 西营盘", cat:"Transport", addr:"中环至西营盘", trans:"MTR", dur:"", hard:false, trig:"", notes:"港岛线 3 站", map:"dir:C108 中环奥卑利街15号|华美达海景酒店 香港皇后大道西239号|transit"}
+    ]
+  },
+  day3: {
+    label: 'Day 3',
+    date: '2026-05-02',
+    weekday: '周六 · 离港日',
+    sunset: '',
+    items: [
+      {time:"8:00", end:"8:15", title:"酒店早餐", cat:"Food", addr:"华美达海景酒店", trans:"—", dur:"15 min", hard:false, trig:"", notes:"", map:"search:华美达海景酒店 香港皇后大道西239号"},
+      {time:"8:00", end:"8:15", title:"checkout", cat:"Hotel", addr:"华美达海景酒店", trans:"—", dur:"15 min", hard:false, trig:"", notes:"", map:"search:华美达海景酒店 香港皇后大道西239号"},
+      {time:"8:15", end:"", title:"酒店出发", cat:"Transport", addr:"华美达海景酒店", trans:"—", dur:"", hard:false, trig:"", notes:"带行李", map:"search:华美达海景酒店 香港皇后大道西239号"},
+      {time:"8:15", end:"8:55", title:"西营盘 → 西九龙站", cat:"Transport", addr:"西营盘至西九龙站", trans:"MTR + 步行 ~40' 带行李", dur:"40 min", hard:false, trig:"8:55 还没到西九龙 → 接受 9:30 才开始旺角，砍 Jollibee 早午餐", notes:"西营盘 → 中环（2 站）→ 步行香港站 → 东涌线 1 站到九龙站 → 步行至西九龙；跟「高铁/HSR」指示", map:"dir:华美达海景酒店 香港皇后大道西239号|香港西九龙站 Far East 储物柜|transit"},
+      {time:"8:55", end:"9:10", title:"Far East 储物柜寄行李", cat:"Checklist", addr:"西九龙站 GFM/G2，近 Meeting Point 6", trans:"步行", dur:"15 min", hard:false, trig:"8:55 还没到西九龙 → 砍 Jollibee", notes:"06:00–23:55；备选 Bounce H 出口 HKD 19/天起", map:"search:西九龙站 Far East 储物柜"},
+      {time:"9:10", end:"9:25", title:"西九龙站 → 旺角", cat:"Transport", addr:"西九龙站至旺角", trans:"MTR ~15'", dur:"15 min", hard:false, trig:"", notes:"步行至柯士甸站（屯马线，4'）→ 油麻地（2 站）→ 转荃湾线 → 旺角（1 站）；旺角 E 出口", map:"dir:西九龙站 Far East 储物柜|旺角弥敦道亚皆老街|transit"},
+      {time:"9:30", end:"10:30", title:"旺角街景：弥敦道 × 亚皆老街", cat:"Photo", addr:"弥敦道 × 亚皆老街", trans:"步行", dur:"1 hr", hard:false, trig:"", notes:"旺角街景段", map:"search:弥敦道 亚皆老街 旺角"},
+      {time:"9:30", end:"10:30", title:"信和中心", cat:"Photo", addr:"信和中心", trans:"步行", dur:"1 hr", hard:false, trig:"", notes:"旺角街景段", map:"search:信和中心 旺角"},
+      {time:"9:30", end:"10:30", title:"波鞋街", cat:"Shopping", addr:"花园街", trans:"步行", dur:"1 hr", hard:false, trig:"", notes:"旺角街景段", map:"search:波鞋街 旺角花园街"},
+      {time:"9:30", end:"10:30", title:"Jollibee 旺角店 早午餐", cat:"Food", addr:"亚皆老街 16 号 旺角商业中心 1F", trans:"步行", dur:"1 hr", hard:false, trig:"8:55 还没到西九龙 → 砍 Jollibee", notes:"不饿 takeaway", map:"search:Jollibee 旺角店 亚皆老街16号"},
+      {time:"10:30", end:"10:50", title:"旺角 → 大南街", cat:"Transport", addr:"旺角至大南街", trans:"步行", dur:"20 min", hard:false, trig:"", notes:"步行 15' 沿路看街景；也可荃湾线 2 站到深水埗 A2 出口", map:"dir:Jollibee 旺角店|大南街 深水埗|walking"},
+      {time:"10:50", end:"12:00", title:"Coffee of the Day", cat:"Food", addr:"大南街 文青区", trans:"步行", dur:"1 hr 10 min", hard:false, trig:"", notes:"大南街文青区", map:"search:Coffee of the Day 大南街 深水埗"},
+      {time:"10:50", end:"12:00", title:"Alive Food Co.", cat:"Food", addr:"大南街 文青区", trans:"步行", dur:"1 hr 10 min", hard:false, trig:"", notes:"大南街文青区", map:"search:Alive Food Co 大南街 深水埗"},
+      {time:"10:50", end:"12:00", title:"皮革店", cat:"Shopping", addr:"大南街 文青区", trans:"步行", dur:"1 hr 10 min", hard:false, trig:"", notes:"大南街文青区", map:"search:大南街 皮革店 深水埗"},
+      {time:"10:50", end:"12:00", title:"独立书店", cat:"Shopping", addr:"大南街 文青区", trans:"步行", dur:"1 hr 10 min", hard:false, trig:"", notes:"大南街文青区", map:"search:大南街 独立书店 深水埗"},
+      {time:"12:00", end:"13:00", title:"荳蔻年華 新店", cat:"Food", addr:"太子大南街 60 号 地铺", trans:"步行", dur:"1 hr", hard:false, trig:"", notes:"红豆糕 / 芝麻卷 / 腊肠卷必试，HKD 6 起；已确认 5.2 营业", map:"search:荳蔻年華 太子大南街60号"},
+      {time:"13:00", end:"13:10", title:"步行 → 油麻地", cat:"Transport", addr:"大南街至油麻地", trans:"步行", dur:"10 min", hard:false, trig:"", notes:"", map:"dir:荳蔻年華 太子大南街60号|百老汇电影中心 油麻地众坊街3号|walking"},
+      {time:"13:10", end:"13:40", title:"百老汇电影中心", cat:"Photo", addr:"众坊街 3 号 骏发花园", trans:"步行", dur:"30 min", hard:false, trig:"", notes:"", map:"search:百老汇电影中心 油麻地众坊街3号"},
+      {time:"13:10", end:"13:40", title:"Kubrick", cat:"Shopping", addr:"众坊街 3 号 骏发花园", trans:"步行", dur:"30 min", hard:true, trig:"13:40 硬走", notes:"重点 Kubrick 选文创", map:"search:Kubrick 油麻地众坊街3号"},
+      {time:"13:40", end:"13:50", title:"油麻地 → 尖沙咀", cat:"Transport", addr:"油麻地至尖沙咀", trans:"MTR", dur:"10 min", hard:true, trig:"13:40 硬走", notes:"荃湾线 2 站；尖沙咀 N4 出口", map:"dir:Kubrick 油麻地众坊街3号|华嫂冰室 尖沙咀棉登径8号|transit"},
+      {time:"13:50", end:"", title:"抵华嫂冰室门口取号", cat:"Food", addr:"棉登径 8 号 G7–G8", trans:"步行", dur:"", hard:false, trig:"取号 >20 → 直接弃，14:00 就走西九龙，多 30 min 安全感", notes:"", map:"search:华嫂冰室 尖沙咀棉登径8号"},
+      {time:"13:50", end:"14:30", title:"lunch 决策：华嫂 / K11 / 7-11", cat:"Food", addr:"棉登径 8 号 G7–G8 / K11 / 7-11", trans:"—", dur:"40 min", hard:false, trig:"取号 >20 → 直接弃，14:00 走西九龙", notes:"取号 ≤20 → 等位吃华嫂；>20 → 弃；番茄牛肉通粉 / 西多士", map:"search:K11 Art Mall 尖沙咀"},
+      {time:"14:30", end:"", title:"离开尖沙咀 → 西九龙", cat:"Transport", addr:"尖沙咀至西九龙站", trans:"步行 ~15'", dur:"", hard:true, trig:"14:45 没到西九龙站区域 → 进入危险区，弃所有未完事，跑步去取行李", notes:"不管吃没吃完；步行经圆方 mall 地下通道至西九龙", map:"dir:华嫂冰室 尖沙咀棉登径8号|香港西九龙站 Far East 储物柜|walking"},
+      {time:"14:45", end:"", title:"抵西九龙 / Far East 取行李", cat:"Transport", addr:"西九龙站 Far East 储物柜", trans:"步行", dur:"", hard:true, trig:"14:45 没到西九龙站 → 跑步去取行李", notes:"", map:"search:西九龙站 Far East 储物柜"},
+      {time:"15:00", end:"", title:"实名核验 + 安检 + 出入境", cat:"Checklist", addr:"西九龙站", trans:"—", dur:"60 min", hard:false, trig:"16:10 改 16:30/17:10？只在站内核验排队明显异常时考虑临时改签", notes:"保险给 60'", map:"search:香港西九龙站"},
+      {time:"16:00", end:"", title:"进闸候车", cat:"Checklist", addr:"西九龙站", trans:"—", dur:"", hard:false, trig:"16:10 改 16:30/17:10？", notes:"开车前 30 min 停核验 / 15 min 开闸 / 5 min 关闸", map:"search:香港西九龙站"},
+      {time:"16:10", end:"", title:"高铁 西九龙 → 福田", cat:"Transport", addr:"西九龙站至福田站", trans:"高铁 ~14 min", dur:"~14 min", hard:false, trig:"16:10 改 16:30/17:10？", notes:"", map:"dir:香港西九龙站|福田站 深圳|transit"},
+      {time:"16:25", end:"", title:"福田站换乘 → 11 号线", cat:"Transport", addr:"福田站至宝安机场", trans:"步行 + 地铁", dur:"", hard:false, trig:"", notes:"步行 5' → 深圳地铁 11 号线 → 宝安机场", map:"dir:福田站 深圳|深圳宝安国际机场 T3|transit"},
+      {time:"16:35", end:"", title:"11 号线发车", cat:"Transport", addr:"深圳地铁 11 号线", trans:"地铁", dur:"", hard:false, trig:"", notes:"", map:"search:深圳地铁11号线 福田站"},
+      {time:"17:25", end:"", title:"抵宝安机场站 → T3", cat:"Transport", addr:"宝安机场站至 T3", trans:"步行 ~10 min", dur:"~10 min", hard:false, trig:"", notes:"", map:"dir:宝安机场站 深圳|深圳宝安国际机场 T3|walking"},
+      {time:"17:35", end:"", title:"抵 T3 大厅", cat:"Transport", addr:"深圳宝安机场 T3", trans:"—", dur:"", hard:false, trig:"", notes:"", map:"search:深圳宝安国际机场 T3"},
+      {time:"17:35", end:"18:30", title:"Check in + 托运 + 安检", cat:"Checklist", addr:"深圳宝安机场 T3", trans:"—", dur:"55 min", hard:false, trig:"", notes:"五一假期安检 30–45 min", map:"search:深圳宝安国际机场 T3"},
+      {time:"19:42", end:"", title:"航司国内截载边界", cat:"Checklist", addr:"深圳宝安机场 T3", trans:"—", dur:"", hard:false, trig:"", notes:"已早到 2 hr", map:"search:深圳宝安国际机场 T3"},
+      {time:"20:20", end:"", title:"起飞", cat:"Transport", addr:"深圳宝安机场", trans:"—", dur:"", hard:false, trig:"", notes:"", map:"search:深圳宝安国际机场 T3"}
+    ]
+  }
+};
+
+// ---------------- Emergency Rules ----------------
+const EMERGENCY_RULES = {
+  'Day 1 · 4-30': [
+    {trigger:"入境 >40 min", title:"简化六安居 brunch", body:"入境时间过长，brunch 缩到 1 hr（不 1.25 hr）。<br><strong>动作：</strong>12:30 站起来准备走，不等买单。"},
+    {trigger:"18:55 没拍够 sunset", title:"19:00 准时硬走", body:"已无补救空间。<br><strong>动作：</strong>接受现状，19:00 出发去尖沙咀；blue hour 在路上欣赏。"},
+    {trigger:"19:30 没到尖沙咀", title:"跳过慢拍直奔星光大道", body:"幻彩咏香江 20:00 准时开始。<br><strong>动作：</strong>不慢拍，直接奔星光大道站定，错过位置不补。"},
+    {trigger:"红/黑雨/8 号风球", title:"幻彩咏香江取消", body:"灯光秀官方会取消。<br><strong>动作：</strong>跳过 19:55–20:10 这段，提前去一兰拉面。"},
+    {trigger:"20:20 一兰排 >30 min", title:"弃，转 K11 / 美心 MX", body:"<strong>替代：</strong>K11 美食广场 / 大家乐 / 美心 MX 快吃。<br><strong>底线：</strong>21:10 必离一兰，ORCHARD 21:30 死线。"},
+    {trigger:"21:10 还在一兰", title:"立刻起身买单", body:"ORCHARD 21:30 是预约死线。<br><strong>动作：</strong>不等买单磨蹭，直接打卡走人，赶中环 D2。"}
+  ],
+  'Day 2 · 5-1': [
+    {trigger:"9:00 还在酒店", title:"必须出门", body:"<strong>动作：</strong>不补早餐，路上买；坚尼地城三连击需要完整 1.5 hr。"},
+    {trigger:"% Arabica 排 >15 min", title:"takeaway 都不要", body:"5.1 节假日 % Arabica 大概率爆。<br><strong>动作：</strong>直接走人去鸭脷洲，不要 takeaway 拖时间。"},
+    {trigger:"11:00 还在坚尼地城", title:"必须出发去 Horizon", body:"南港岛线换乘需 35'，加上 10F 时间，11:35 才能开始 Whiskers。<br><strong>动作：</strong>11:00 准时离开，不补拍。"},
+    {trigger:"Whiskers 13:30 没买完", title:"接受不完美", body:"Lunch 30 min 紧接着，HKU 长焦机位 14:30 开始。<br><strong>动作：</strong>13:30 硬走，下次再来。"},
+    {trigger:"干诺道天桥 雨大", title:"18:55 提前走", body:"sunset 拍不到就退。<br><strong>动作：</strong>18:55 走金钟，先去军器厂街天桥拍夜景。"},
+    {trigger:"McDonald's 排 >30 min", title:"不点定制款", body:"<strong>动作：</strong>柜台直接华夫+咖啡，10 min 解决；C108 21:30 死线。"},
+    {trigger:"20:50 后才走 McDonald's", title:"砍利源东西街", body:"中环 walk-by 优先级：S 弯 > 摩天轮 > 利源。<br><strong>动作：</strong>只保 S 弯+摩天轮，21:25 直奔 C108。"},
+    {trigger:"21:00 还在 McDonald's", title:"立刻起身", body:"C108 21:30 预约死线。<br><strong>动作：</strong>21:00 必离 McDonald's，21:25 必到 C108 门口。"}
+  ],
+  'Day 3 · 5-2': [
+    {trigger:"8:55 没到西九龙", title:"砍 Jollibee 早午餐", body:"接受 9:30 才开始旺角。<br><strong>动作：</strong>Jollibee 跳过，直接弥敦道+信和+波鞋街三件套。"},
+    {trigger:"13:40 还在 Kubrick", title:"硬走", body:"<strong>动作：</strong>不管挑没挑完，13:40 必离 Kubrick，奔油麻地站。"},
+    {trigger:"13:50 华嫂取号 >20", title:"直接弃，14:00 走西九龙", body:"取号 ≤20 → 等位吃华嫂；&gt;20 → 弃。<br><strong>动作：</strong>K11 美心 / 7-11 应急，14:00 就走西九龙，多 30 min 安全感。"},
+    {trigger:"14:30 还在尖沙咀", title:"不管吃没吃完", body:"<strong>动作：</strong>14:30 必离尖沙咀，经圆方 mall 地下通道至西九龙。"},
+    {trigger:"14:45 没到西九龙", title:"危险区，跑步取行李", body:"实名核验 + 安检 + 出入境保险给 60'。<br><strong>动作：</strong>弃所有未完事，跑步进站取行李进闸。"},
+    {trigger:"站内核验排队异常", title:"考虑改签 16:30 / 17:10", body:"只在排队明显异常时考虑。<br><strong>动作：</strong>正常排队不要瞎改，16:10 班次保住即可。"}
+  ]
+};
+
+// ---------------- Contact Numbers ----------------
+const CONTACTS = [
+  {emergency:true, label:"紧急", name:"警察 / 消防 / 救护", number:"999"},
+  {label:"政府综合", name:"1823 政府热线", number:"1823"},
+  {label:"旅游", name:"旅议会查询", number:"+852 2807 1199"},
+  {label:"交通", name:"港铁热线", number:"+852 2881 8888"},
+  {label:"出入境", name:"入境处", number:"+852 2824 6111"},
+  {label:"天气", name:"天文台天气", number:"+852 1878 200"}
+];
+
+// ---------------- Packing Checklist ----------------
+const PACKING = {
+  '证件文件': [
+    '港澳通行证 / 护照',
+    '高铁票 (5.2 西九龙→福田 16:10)',
+    '机票 (5.2 深圳 T3 20:20 起飞)',
+    '酒店预订单 (华美达 4.30–5.2)',
+    'ORCHARD Bar 4.30 21:30 预约确认',
+    'C108 5.1 21:30 预约确认'
+  ],
+  '现金支付': [
+    '港币现金 (六安居首选)',
+    '八达通 / Mobile 八达通',
+    '信用卡 (Visa / Master)',
+    '微信 / 支付宝 (深圳段)'
+  ],
+  '设备装备': [
+    '相机 + 200mm+ 长焦镜头',
+    '备用电池 + 存储卡',
+    '充电宝 (限 20000 mAh 内)',
+    '手机充电器 + 数据线',
+    '英标转换插头 (G 型)'
+  ],
+  '衣物用品': [
+    '凉快短袖 ×3',
+    '一件长袖 (空调/晚风)',
+    '舒适步行鞋 + 备用',
+    '帽子 / 防晒霜',
+    '雨伞 / 轻便雨衣',
+    '湿巾 / 纸巾'
+  ],
+  '通讯网络': [
+    '香港 eSIM / 流量卡',
+    'Google Maps 离线地图',
+    '本 HTML 离线打开测试'
+  ]
+};
+
+// ---------------- Trip Info ----------------
+const TRIP_INFO = [
+  {k:'入港日', v:'2026-04-30 周四 ~10:00'},
+  {k:'离港日', v:'2026-05-02 周六 16:10 高铁'},
+  {k:'酒店', v:'华美达海景 (西营盘)'},
+  {k:'4.30 sunset', v:'~18:50'},
+  {k:'5.1 sunset', v:'~18:51'},
+  {k:'港岛西行末班', v:'~00:40'},
+  {k:'Far East 营业', v:'06:00–23:55'}
+];
+
+// ---------------- Map Browser ----------------
+let activeMapDay = 'day1';
+let mapLoadedQuery = '';
+let mapLoadedLabel = '';
+
+const MAP_OVERVIEWS = {
+  day1: {
+    label: 'Day 1 整日地图',
+    query: '香港 西九龙 西营盘 上环 湾仔 鲗鱼涌 北角 铜锣湾 金钟 尖沙咀 中环'
+  },
+  day2: {
+    label: 'Day 2 整日地图',
+    query: '香港 西营盘 坚尼地城 鸭脷洲 香港大学 金钟 中环'
+  },
+  day3: {
+    label: 'Day 3 整日地图',
+    query: '香港 西九龙 旺角 深水埗 太子 油麻地 尖沙咀 深圳宝安机场'
+  }
+};
+
+const MAP_POINT_CATS = new Set(['Hotel', 'Food', 'Photo', 'Bar', 'Shopping', 'Rest', 'Checklist']);
+
+function mapEmbedUrl(q) {
+  return 'https://www.google.com/maps?q=' + encodeURIComponent(q) + '&output=embed';
+}
+
+function mapPointQuery(item) {
+  if (item.map && item.map.indexOf('search:') === 0) return item.map.slice(7);
+  const place = item.addr || item.title;
+  if (/(香港|深圳|Hong Kong)/i.test(place)) return place;
+  return place + ' 香港';
+}
+
+function shouldShowMapPoint(item) {
+  if (!item.addr) return false;
+  if (MAP_POINT_CATS.has(item.cat)) return true;
+  return !!(item.map && item.map.indexOf('search:') === 0 && item.title.indexOf('→') === -1);
+}
+
+function getMapPoints(dayKey) {
+  const seen = new Set();
+  return DATA[dayKey].items
+    .filter(shouldShowMapPoint)
+    .map(item => ({
+      time: item.time,
+      title: item.title,
+      cat: item.cat,
+      query: mapPointQuery(item)
+    }))
+    .filter(point => {
+      const key = point.query.replace(/\s+/g, '').toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+function dayRouteUrl(dayKey) {
+  const points = getMapPoints(dayKey).map(point => point.query);
+  if (!points.length) return searchUrl(MAP_OVERVIEWS[dayKey].query);
+  return 'https://www.google.com/maps/dir/' + points.map(encodeURIComponent).join('/');
+}
+
+function renderMap(dayKey) {
+  activeMapDay = dayKey || activeMapDay;
+  const root = document.getElementById('map');
+  const day = DATA[activeMapDay];
+  const points = getMapPoints(activeMapDay);
+  const overview = MAP_OVERVIEWS[activeMapDay];
+  const loaded = mapLoadedQuery;
+
+  let html = `<div class="day-header">
+    <h2>地图</h2>
+    <span class="date">${day.label} · ${points.length} 个地点</span>
+  </div>`;
+
+  html += `<div class="map-panel">
+    <div class="map-controls">
+      ${['day1','day2','day3'].map(key => `<button class="map-day-btn ${key === activeMapDay ? 'active' : ''}" data-map-day="${key}">${DATA[key].label}</button>`).join('')}
+    </div>
+    <div class="map-frame">
+      ${loaded ? `<iframe src="${mapEmbedUrl(loaded)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="${escHtml(mapLoadedLabel || overview.label)}"></iframe>` : `<div class="map-placeholder">
+        <div class="map-pin">📍</div>
+        <button class="btn primary" data-map-load="${escHtml(overview.query)}" data-map-label="${escHtml(overview.label)}">加载 ${day.label} 地图</button>
+      </div>`}
+    </div>
+    ${loaded ? `<div class="map-loaded-label">${escHtml(mapLoadedLabel || overview.label)}</div>` : ''}
+    <div class="map-actions">
+      <button class="btn primary" data-map-load="${escHtml(overview.query)}" data-map-label="${escHtml(overview.label)}">整日地图</button>
+      <a class="btn" href="${dayRouteUrl(activeMapDay)}" target="_blank" rel="noopener">整日路线</a>
+    </div>
+  </div>`;
+
+  html += `<div class="section-title">地点浏览</div>
+  <div class="map-list">`;
+  points.forEach(point => {
+    const active = loaded === point.query;
+    html += `<button class="map-stop ${active ? 'active' : ''}" data-map-focus="${escHtml(point.query)}" data-map-label="${escHtml(point.title)}">
+      <span class="map-stop-time">${escHtml(point.time)}</span>
+      <span class="map-stop-title">${escHtml(point.title)}</span>
+      <span class="map-stop-cat">${escHtml(point.cat)}</span>
+    </button>`;
+  });
+  html += `</div>`;
+
+  root.innerHTML = html;
+}
+
+// ---------------- Render ----------------
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function renderDay(dayKey) {
+  const day = DATA[dayKey];
+  const root = document.getElementById(dayKey);
+  const items = day.items;
+
+  let total = items.length;
+  let done = items.filter((_, i) => state[dayKey + '-' + i]).length;
+
+  let html = '';
+  html += `<div class="day-header">
+    <h2>${day.label}</h2>
+    <span class="date">${day.date} · ${day.weekday}${day.sunset ? ' · sunset ' + day.sunset : ''}</span>
+    <span class="progress" id="prog-${dayKey}">${done}/${total}</span>
+  </div>`;
+  html += `<div class="timeline">`;
+
+  items.forEach((item, i) => {
+    const id = dayKey + '-' + i;
+    const checked = !!state[id];
+    const cardClasses = ['card'];
+    if (item.hard) cardClasses.push('hard');
+    if (checked) cardClasses.push('done');
+
+    const tlClasses = ['tl-item'];
+    if (item.hard) tlClasses.push('hard');
+    if (checked) tlClasses.push('done');
+
+    let tagsHtml = `<span class="tag cat-${item.cat}">${escHtml(item.cat)}</span>`;
+    if (item.hard) tagsHtml += `<span class="tag hard">硬锚</span>`;
+    if (item.dur) tagsHtml += `<span class="tag dur">${escHtml(item.dur)}</span>`;
+
+    let metaHtml = '';
+    if (item.addr) metaHtml += `<span><span class="ico">📍</span>${escHtml(item.addr)}</span>`;
+    if (item.trans && item.trans !== '—') metaHtml += `<span><span class="ico">🚇</span>${escHtml(item.trans)}</span>`;
+
+    const mapHref = resolveMap(item.map);
+
+    html += `<div class="${tlClasses.join(' ')}">
+      <div class="${cardClasses.join(' ')}">
+        ${item.hard ? '<div class="anchor-badge">⚠️</div>' : ''}
+        <div class="checkbox ${checked ? 'checked' : ''}" data-toggle="${id}"></div>
+        <div class="card-head">
+          <div class="time-block">
+            <span class="start">${escHtml(item.time)}</span>
+            ${item.end ? `<span class="end">→ ${escHtml(item.end)}</span>` : ''}
+          </div>
+          <div class="title-block">
+            <div class="title-text">${escHtml(item.title)}</div>
+            <div class="tag-row">${tagsHtml}</div>
+          </div>
+        </div>
+        ${metaHtml ? `<div class="meta-row">${metaHtml}</div>` : ''}
+        ${item.notes ? `<div class="notes">${escHtml(item.notes)}</div>` : ''}
+        ${item.trig ? `<div class="trigger">${escHtml(item.trig)}</div>` : ''}
+        ${mapHref ? `<div class="actions">
+          <a class="btn primary" href="${mapHref}" target="_blank" rel="noopener">🗺 Google Maps 导航</a>
+        </div>` : ''}
+      </div>
+    </div>`;
+  });
+
+  html += `</div>`;
+  root.innerHTML = html;
+}
+
+function renderEmergency() {
+  const root = document.getElementById('emergency');
+  let html = `<div class="day-header">
+    <h2>应急规则</h2>
+    <span class="date">if/then 触发</span>
+  </div>`;
+
+  Object.keys(EMERGENCY_RULES).forEach(dayKey => {
+    html += `<div class="section">
+      <div class="section-day">${dayKey}</div>`;
+    EMERGENCY_RULES[dayKey].forEach(rule => {
+      html += `<details>
+        <summary>
+          <span class="trig-time">if</span>
+          <span class="trig-text">${escHtml(rule.trigger)}<br><strong style="color:var(--text);font-size:13px">→ ${escHtml(rule.title)}</strong></span>
+        </summary>
+        <div class="body">${rule.body}</div>
+      </details>`;
+    });
+    html += `</div>`;
+  });
+
+  html += `<div class="section-title">🌧 天气兜底</div>
+  <div class="info-card">
+    <h3>红/黑雨 · 8 号风球</h3>
+    <div class="row"><span class="k">幻彩咏香江</span><span class="v">官方取消</span></div>
+    <div class="row"><span class="k">添马公园 sunset</span><span class="v">移室内 (IFC mall)</span></div>
+    <div class="row"><span class="k">干诺道天桥</span><span class="v">退到军器厂街天桥</span></div>
+    <div class="row"><span class="k">所有户外机位</span><span class="v">压缩到必拍</span></div>
+  </div>`;
+
+  root.innerHTML = html;
+}
+
+function renderChecklist() {
+  const root = document.getElementById('checklist');
+  let html = `<div class="day-header">
+    <h2>清单 & 联系</h2>
+    <span class="date">行前 + 现场</span>
+  </div>`;
+
+  // Trip info
+  html += `<div class="info-card">
+    <h3>📅 关键信息</h3>`;
+  TRIP_INFO.forEach(r => {
+    html += `<div class="row"><span class="k">${escHtml(r.k)}</span><span class="v">${escHtml(r.v)}</span></div>`;
+  });
+  html += `</div>`;
+
+  // Contacts
+  html += `<div class="section-title">📞 一键拨号</div>`;
+  html += `<div class="contact-grid">`;
+  CONTACTS.forEach(c => {
+    const cls = c.emergency ? 'contact-card emergency' : 'contact-card';
+    const tel = 'tel:' + c.number.replace(/\s+/g, '');
+    html += `<a class="${cls}" href="${tel}">
+      <div class="label">${escHtml(c.label)}</div>
+      <div class="name">${escHtml(c.name)}</div>
+      <div class="number">${escHtml(c.number)}</div>
+    </a>`;
+  });
+  html += `</div>`;
+
+  // Packing
+  html += `<div class="section-title">🎒 行前打包</div>`;
+  Object.keys(PACKING).forEach(group => {
+    html += `<div class="checklist-section">
+      <h3>${escHtml(group)}</h3>`;
+    PACKING[group].forEach((item, idx) => {
+      const id = 'pack-' + group + '-' + idx;
+      const checked = !!state[id];
+      html += `<div class="cl-item ${checked ? 'checked' : ''}" data-toggle="${id}">
+        <div class="checkbox ${checked ? 'checked' : ''}"></div>
+        <span class="label">${escHtml(item)}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  // Reset button
+  html += `<button class="reset-btn" id="resetBtn">↺ 重置所有勾选状态</button>`;
+
+  root.innerHTML = html;
+}
+
+function renderAll() {
+  renderDay('day1');
+  renderDay('day2');
+  renderDay('day3');
+  renderMap(activeMapDay);
+  renderEmergency();
+  renderChecklist();
+}
+
+// ---------------- Header ----------------
+function timeToMin(t) {
+  if (!t) return -1;
+  const m = t.replace('~','').match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return -1;
+  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+}
+
+function updateHeader() {
+  const activeBtn = document.querySelector('.tab-btn.active');
+  if (!activeBtn) return;
+  const tab = activeBtn.dataset.tab;
+  const pill = document.getElementById('currentDayPill');
+  const anchorEl = document.getElementById('nextAnchor');
+  const labelEl = anchorEl.querySelector('.label');
+  const valueEl = anchorEl.querySelector('.value');
+
+  if (tab === 'map') {
+    const points = getMapPoints(activeMapDay);
+    pill.textContent = '地图';
+    labelEl.textContent = '整体浏览';
+    valueEl.textContent = DATA[activeMapDay].label + ' · ' + points.length + ' 点';
+    anchorEl.classList.remove('has-anchor');
+    return;
+  }
+
+  if (!['day1','day2','day3'].includes(tab)) {
+    pill.textContent = tab === 'emergency' ? '应急卡' : '清单';
+    labelEl.textContent = tab === 'emergency' ? '触发规则' : '行前 + 现场';
+    valueEl.textContent = tab === 'emergency' ? '滑动展开' : '勾选记录';
+    anchorEl.classList.remove('has-anchor');
+    return;
+  }
+
+  const day = DATA[tab];
+  pill.textContent = day.label + ' · ' + day.date.slice(5);
+
+  // Find next hard anchor
+  const now = new Date();
+  const today = now.getFullYear() + '-' +
+    String(now.getMonth()+1).padStart(2,'0') + '-' +
+    String(now.getDate()).padStart(2,'0');
+  const isToday = today === day.date;
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+
+  const anchors = day.items.filter(it => it.hard);
+  let next = null;
+  if (isToday) {
+    next = anchors.find(a => timeToMin(a.time) >= nowMin);
+  }
+  if (!next) next = anchors[0];
+
+  if (next) {
+    labelEl.textContent = '下一锚点';
+    const truncTitle = next.title.length > 14 ? next.title.slice(0, 13) + '…' : next.title;
+    valueEl.textContent = next.time + ' ' + truncTitle;
+    anchorEl.classList.add('has-anchor');
+  } else {
+    labelEl.textContent = '下一锚点';
+    valueEl.textContent = '已完成';
+    anchorEl.classList.remove('has-anchor');
+  }
+}
+
+// ---------------- Tabs ----------------
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  document.querySelectorAll('.tab-pane').forEach(p => {
+    p.classList.toggle('active', p.id === tab);
+  });
+  if (tab === 'map') renderMap(activeMapDay);
+  window.scrollTo({top: 0, behavior: 'instant'});
+  updateHeader();
+}
+
+// ---------------- Toggle handler ----------------
+function handleToggle(id) {
+  state[id] = !state[id];
+  saveState();
+
+  // Update day card style
+  if (id.startsWith('day')) {
+    const dayKey = id.split('-')[0];
+    renderDay(dayKey);
+    updateHeader();
+  } else if (id.startsWith('pack-')) {
+    renderChecklist();
+  }
+}
+
+function resetAll() {
+  if (!confirm('确认重置所有勾选状态？')) return;
+  state = {};
+  saveState();
+  renderAll();
+  updateHeader();
+}
+
+// ---------------- Init ----------------
+document.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+  updateHeader();
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Delegated toggle
+  document.addEventListener('click', (e) => {
+    const mapDay = e.target.closest('[data-map-day]');
+    if (mapDay) {
+      e.preventDefault();
+      activeMapDay = mapDay.dataset.mapDay;
+      mapLoadedQuery = '';
+      mapLoadedLabel = '';
+      renderMap(activeMapDay);
+      updateHeader();
+      return;
+    }
+
+    const mapLoad = e.target.closest('[data-map-load]');
+    if (mapLoad) {
+      e.preventDefault();
+      mapLoadedQuery = mapLoad.dataset.mapLoad;
+      mapLoadedLabel = mapLoad.dataset.mapLabel || '';
+      renderMap(activeMapDay);
+      updateHeader();
+      return;
+    }
+
+    const mapFocus = e.target.closest('[data-map-focus]');
+    if (mapFocus) {
+      e.preventDefault();
+      mapLoadedQuery = mapFocus.dataset.mapFocus;
+      mapLoadedLabel = mapFocus.dataset.mapLabel || '';
+      renderMap(activeMapDay);
+      updateHeader();
+      return;
+    }
+
+    const toggle = e.target.closest('[data-toggle]');
+    if (toggle) {
+      e.preventDefault();
+      handleToggle(toggle.dataset.toggle);
+      return;
+    }
+    if (e.target.id === 'resetBtn') {
+      resetAll();
+    }
+  });
+
+  // Refresh next anchor every minute
+  setInterval(updateHeader, 60000);
+});
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
